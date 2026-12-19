@@ -15,13 +15,19 @@
       "id": "python-runtime",
       "type": "runtime",
       "auth_type": "none",
-      "required": true,
-      "capabilities": ["写作门禁", "命中率复核", "双时间线校验", "追踪状态机", "字数口径"],
+      "required": false,
+      "capabilities": [
+        "写作门禁",
+        "命中率复核",
+        "双时间线校验",
+        "追踪状态机",
+        "字数口径"
+      ],
       "checks": [
         {
           "id": "python-cli-probe",
           "type": "cli",
-          "required": true,
+          "required": false,
           "command": "python3",
           "min_version": "3.10",
           "name": "Python 运行时"
@@ -98,13 +104,17 @@
       "id": "node-runtime",
       "type": "runtime",
       "auth_type": "none",
-      "required": true,
-      "capabilities": ["去AI味检测", "标点归一", "退化检测"],
+      "required": false,
+      "capabilities": [
+        "去AI味检测",
+        "标点归一",
+        "退化检测"
+      ],
       "checks": [
         {
           "id": "node-cli-probe",
           "type": "cli",
-          "required": true,
+          "required": false,
           "command": "node",
           "min_version": "18",
           "name": "Node.js 运行时"
