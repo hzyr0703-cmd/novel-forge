@@ -74,6 +74,8 @@ BLOCKING_TYPES = {
 def main():
     as_json = "--json" in sys.argv
     skills = read(os.path.join(ROOT, "SKILL.md"))
+    # v5: 入口只保留创作指令，旧工具的数值表独立维护。
+    skills += "\n" + read(os.path.join(ROOT, "references", "optional-spec.md"))
     # v3.1 起资源地图与脚本表迁到 references/index.md（SKILL.md 只留路由），
     # 这里做兼容读取：有 index.md 就查它，没有就退回 SKILL.md。
     index_path = os.path.join(ROOT, "references", "index.md")
@@ -125,42 +127,42 @@ def main():
     m = re.search(r"(\d+) 类中 (\d+) 条 blocking", skills)
     if m:
         need(int(m.group(1)) == total and int(m.group(2)) == block,
-             "SKILL.md 写「%s 类中 %s 条 blocking」，实测 %d 类中 %d 条"
+             "references/optional-spec.md 写「%s 类中 %s 条 blocking」，实测 %d 类中 %d 条"
              % (m.group(1), m.group(2), total, block))
     else:
-        problems.append("SKILL.md 找不到「N 类中 M 条 blocking」这句")
+        problems.append("references/optional-spec.md 找不到「N 类中 M 条 blocking」这句")
 
     # 4) 段长三个数字：抓表格行，不抓全文子串
     m = re.search(r"\| 段落长度 \| ≤ (\d+) 字；\*\*每章允许 (\d+) 段放到 (\d+) 字", skills)
     if m:
         need(int(m.group(1)) == T["paragraph_max"],
-             "SKILL.md 段长常态上限 %s，代码 %d" % (m.group(1), T["paragraph_max"]))
+             "references/optional-spec.md 段长常态上限 %s，代码 %d" % (m.group(1), T["paragraph_max"]))
         need(int(m.group(2)) == T["paragraph_exempt_quota"],
-             "SKILL.md 豁免段数 %s，代码 %d" % (m.group(2), T["paragraph_exempt_quota"]))
+             "references/optional-spec.md 豁免段数 %s，代码 %d" % (m.group(2), T["paragraph_exempt_quota"]))
         need(int(m.group(3)) == T["paragraph_exempt_max"],
-             "SKILL.md 豁免上限 %s，代码 %d" % (m.group(3), T["paragraph_exempt_max"]))
+             "references/optional-spec.md 豁免上限 %s，代码 %d" % (m.group(3), T["paragraph_exempt_max"]))
     else:
-        problems.append("SKILL.md 第六节 blocking 表的段落长度行格式变了，无法核对")
+        problems.append("references/optional-spec.md 的 blocking 表的段落长度行格式变了，无法核对")
 
     # 5) 字数带 / 首章带宽
     m = re.search(r"\| 单章字数 \| (\d+)–(\d+)", skills)
     if m:
         need((int(m.group(1)), int(m.group(2))) == (T["words_min"], T["words_max"]),
-             "SKILL.md 字数带 %s–%s，代码 %d–%d"
+             "references/optional-spec.md 字数带 %s–%s，代码 %d–%d"
              % (m.group(1), m.group(2), T["words_min"], T["words_max"]))
     else:
-        problems.append("SKILL.md 找不到「| 单章字数 | N–M」")
+        problems.append("references/optional-spec.md 找不到「| 单章字数 | N–M」")
     m = re.search(r"\*\*首章字数\*\* \| \*\*(\d+)–(\d+)\*\*", skills)
     if m:
         need((int(m.group(1)), int(m.group(2))) == (T["first_chapter_words_min"], T["first_chapter_words_max"]),
-             "SKILL.md 首章带宽 %s–%s，代码 %d–%d"
+             "references/optional-spec.md 首章带宽 %s–%s，代码 %d–%d"
              % (m.group(1), m.group(2), T["first_chapter_words_min"], T["first_chapter_words_max"]))
     else:
-        problems.append("SKILL.md 找不到首章带宽行——首章口径必须进第六节 blocking 表")
+        problems.append("references/optional-spec.md 找不到首章带宽行——首章口径必须进第六节 blocking 表")
 
     # 6) 平台预设：键要列全，数字要一致（按行核对，不比全文）
     for key, cfg in presets.items():
-        need("`%s`" % key in skills, "SKILL.md 的平台取值没列 `%s`" % key)
+        need("`%s`" % key in skills, "references/optional-spec.md 的平台取值没列 `%s`" % key)
         m = re.search(r"\| `%s`(?:（默认）)? \| (\d+)–(\d+) \| (\d+)–(\d+) \|" % key, platform_doc)
         if m:
             got = (int(m.group(1)), int(m.group(2)))
@@ -193,7 +195,7 @@ def main():
         rejected = read(rejected_path)
         xids = set(re.findall(r"\*\*(X-\d+)\*\*", rejected))
         need(len(xids) >= 8, "rejected-signals.md 只有 %d 条 X 级结论（至少要 8 条）" % len(xids))
-        need("rejected-signals.md" in skills, "SKILL.md 没有路由到 rejected-signals.md（加规则前要能查到）")
+        need("rejected-signals.md" in skills, "references/optional-spec.md 没有路由到 rejected-signals.md（加规则前要能查到）")
         need("test-rejected-signals.py" in tables, "脚本表（references/index.md）没登记 test-rejected-signals.py")
         need("test-rejected-signals.py" in deslop, "deslop.md 没说明 X 级由谁守卫")
 
